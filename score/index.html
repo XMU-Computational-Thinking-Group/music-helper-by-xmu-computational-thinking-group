@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>乐谱管理 - 音乐练习助手</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <div class="page">
+
+    <!-- 左上角：返回首页 -->
+    <div class="top-bar">
+      <a class="back-link" href="../index.html">
+        <span class="back-arrow">←</span> 返回首页
+      </a>
+    </div>
+
+    <main class="page-main">
+      <section class="module-box" id="module-score">
+
+        <div class="module-head">
+          <div>
+            <h2>乐谱管理</h2>
+            <p class="module-sub">上传 PDF 乐谱，随时在浏览器里全屏查看</p>
+          </div>
+          <span class="module-tag" id="score-storage-hint">正在检查本地存储…</span>
+        </div>
+
+        <div class="score-layout">
+
+          <!-- ================= 左边：添加 + 列表 ================= -->
+          <div class="score-side">
+
+            <!-- 添加乐谱：名称和 PDF 一起保存 -->
+            <div class="panel form-panel">
+              <h3 class="panel-title">添加乐谱</h3>
+
+              <div class="field">
+                <label for="score-name-input">乐谱名称</label>
+                <input type="text" id="score-name-input" placeholder="例如：小星星" autocomplete="off" maxlength="40">
+              </div>
+
+              <div class="field">
+                <label for="file-select">乐谱文件（PDF）</label>
+                <input type="file" id="file-select" accept="application/pdf,.pdf">
+                <p class="hint" id="score-file-hint">名称和 PDF 填好后，点下面的按钮一起保存。</p>
+              </div>
+
+              <button type="button" id="score-file-save" class="btn btn-primary btn-block">保存乐谱</button>
+            </div>
+
+            <!-- 已保存的乐谱 -->
+            <div class="panel list-panel">
+              <div class="list-head">
+                <h3 class="panel-title">我的乐谱</h3>
+                <span class="list-count" id="score-count">0 份</span>
+              </div>
+              <ul id="score-list" class="score-list"></ul>
+              <p class="list-tip">单击预览 · 双击全屏阅读</p>
+            </div>
+
+          </div>
+
+          <!-- ================= 右边：预览 ================= -->
+          <div class="panel reader-panel">
+            <div class="score-reader-head">
+              <span class="score-reader-title" id="score-reader-caption">预览</span>
+              <button type="button" class="btn btn-ghost" id="score-fullscreen" disabled>⛶ 全屏阅读</button>
+            </div>
+
+            <div class="score-reader-frame" id="score-reader-frame">
+              <iframe id="pdf-reader" title="PDF 阅读器"></iframe>
+              <div class="reader-empty" id="score-reader-empty">
+                <div class="reader-empty-icon">📄</div>
+                <p>选中一份乐谱，这里会显示预览</p>
+                <p class="hint">想看得更大，就点右上角「全屏阅读」。</p>
+              </div>
+            </div>
+          </div>
+
+        </div>
+
+        <div id="score-toast" class="toast" role="status" aria-live="polite"></div>
+      </section>
+    </main>
+  </div>
+
+  <!-- ================= 全屏阅读层（页面内覆盖，不新开页面） ================= -->
+  <div class="viewer" id="score-viewer" role="dialog" aria-modal="true" aria-hidden="true">
+    <div class="viewer-bar">
+      <div class="viewer-left">
+        <button type="button" class="viewer-btn" id="viewer-close">← 返回</button>
+        <a class="viewer-btn" href="../index.html">⌂ 返回首页</a>
+      </div>
+
+      <div class="viewer-title" id="viewer-title">乐谱</div>
+
+      <div class="viewer-tools">
+        <label class="viewer-select-wrap">
+          <span class="sr-only">切换乐谱</span>
+          <select id="score-select" class="viewer-select"></select>
+        </label>
+      </div>
+    </div>
+
+    <div class="viewer-body">
+      <iframe id="viewer-pdf" title="全屏 PDF 阅读器"></iframe>
+    </div>
+  </div>
+
+  <script src="js/score.js"></script>
+</body>
+</html>
