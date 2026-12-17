@@ -1,0 +1,701 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>BPM 测速 - 音乐练习助手</title>
+  <style>
+/* =========================================================
+   BPM 测速模块样式
+   对齐总项目：白卡片、#4f46e5 主色、14~16px 圆角、系统字体
+   作用域：全部限制在 .bpm-module 内，避免和队友的样式打架
+   ========================================================= */
+
+.bpm-page {
+  width: 100%;
+  max-width: 480px;
+  margin: 0 auto;
+}
+
+.bpm-topbar {
+  width: 100%;
+  max-width: 480px;
+  margin: 0 auto 24px;
+}
+
+.bpm-back {
+  color: #4f46e5;
+  font-size: 15px;
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.bpm-back:hover {
+  color: #4338ca;
+  text-decoration: underline;
+}
+
+.bpm-back:focus-visible {
+  outline: 2px solid #4f46e5;
+  outline-offset: 3px;
+  border-radius: 3px;
+}
+
+.bpm-module {
+  --bpm-accent: #4f46e5;
+  --bpm-accent-2: #6366f1;
+  --bpm-text: #1f2937;
+  --bpm-muted: #6b7280;
+  --bpm-surface: #ffffff;
+  --bpm-soft: #f3f4f6;
+  --bpm-border: #e5e7eb;
+
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 480px;
+  margin: 0 auto;
+  padding: 36px 28px;
+  color: var(--bpm-text);
+  font-family: system-ui, -apple-system, "Microsoft YaHei", sans-serif;
+  background: var(--bpm-surface);
+  border: 1px solid var(--bpm-border);
+  border-radius: 16px;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.06);
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.bpm-module *,
+.bpm-module *::before,
+.bpm-module *::after {
+  box-sizing: border-box;
+}
+
+.bpm-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.bpm-title {
+  margin: 0;
+  color: var(--bpm-text);
+  font-size: 24px;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+}
+
+.bpm-reset {
+  flex: none;
+  padding: 7px 12px;
+  color: var(--bpm-accent);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 500;
+  background: #eef2ff;
+  border: 1px solid #e0e7ff;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: background 0.18s ease, border-color 0.18s ease;
+}
+
+.bpm-reset:hover {
+  background: #e0e7ff;
+  border-color: #c7d2fe;
+}
+
+.bpm-reset:focus-visible {
+  outline: 2px solid var(--bpm-accent);
+  outline-offset: 3px;
+}
+
+.bpm-display {
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: 8px;
+  min-height: 118px;
+  margin: 12px 0 4px;
+}
+
+.bpm-display #bpm-result {
+  display: inline-block;
+  color: var(--bpm-text);
+  font-size: clamp(72px, 20vw, 112px);
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.045em;
+  line-height: 0.9;
+}
+
+.bpm-display #bpm-result.is-empty {
+  color: #d1d5db;
+  font-size: 56px;
+}
+
+.bpm-unit {
+  color: var(--bpm-muted);
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+}
+
+.bpm-display.is-updated #bpm-result {
+  animation: bpm-number-pop 0.2s ease-out;
+}
+
+.bpm-tap {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  width: 168px;
+  height: 168px;
+  margin: 8px auto 20px;
+  padding: 0;
+  color: #ffffff;
+  font-family: inherit;
+  background: var(--bpm-accent);
+  border: 0;
+  border-radius: 50%;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  box-shadow: 0 6px 16px rgba(79, 70, 229, 0.25);
+  transition: transform 0.08s ease, background 0.18s ease, box-shadow 0.18s ease;
+}
+
+.bpm-tap:hover {
+  background: #4338ca;
+  box-shadow: 0 8px 20px rgba(79, 70, 229, 0.3);
+}
+
+.bpm-tap:active {
+  transform: scale(0.98);
+}
+
+.bpm-tap:focus-visible {
+  outline: none;
+  box-shadow:
+    0 0 0 4px #ffffff,
+    0 0 0 8px #c7d2fe,
+    0 6px 16px rgba(79, 70, 229, 0.25);
+}
+
+.bpm-tap::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  border: 2px solid rgba(79, 70, 229, 0.35);
+  border-radius: 50%;
+  opacity: 0;
+}
+
+.bpm-tap.is-tapping::after {
+  animation: bpm-ring 0.42s ease-out;
+}
+
+.bpm-tap-label {
+  font-size: 26px;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  line-height: 1;
+}
+
+.bpm-tap-sub {
+  margin-top: 6px;
+  color: rgba(255, 255, 255, 0.8);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+}
+
+.bpm-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin: 0 auto 10px;
+  color: var(--bpm-muted);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+
+.bpm-meta span {
+  white-space: nowrap;
+}
+
+.bpm-meta span + span::before {
+  content: "·";
+  margin-right: 10px;
+  color: #d1d5db;
+}
+
+.bpm-hint {
+  margin: 0;
+  color: var(--bpm-muted);
+  font-size: 13px;
+  line-height: 1.6;
+  text-align: center;
+}
+
+/* 深色项目可选：给 section 加 data-theme="dark" */
+.bpm-module[data-theme="dark"] {
+  --bpm-text: #f9fafb;
+  --bpm-muted: #9ca3af;
+  --bpm-surface: #1f2937;
+  --bpm-soft: #374151;
+  --bpm-border: #374151;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
+}
+
+.bpm-module[data-theme="dark"] .bpm-reset {
+  color: #c7d2fe;
+  background: rgba(99, 102, 241, 0.16);
+  border-color: rgba(99, 102, 241, 0.35);
+}
+
+@keyframes bpm-number-pop {
+  0% {
+    opacity: 0.55;
+    transform: translateY(4px) scale(0.96);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes bpm-ring {
+  0% {
+    opacity: 0.8;
+    transform: scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.28);
+  }
+}
+
+@media (max-width: 420px) {
+  .bpm-module {
+    padding: 28px 18px;
+  }
+
+  .bpm-title {
+    font-size: 22px;
+  }
+
+  .bpm-display {
+    min-height: 96px;
+    margin-top: 8px;
+  }
+
+  .bpm-display #bpm-result {
+    font-size: 82px;
+  }
+
+  .bpm-display #bpm-result.is-empty {
+    font-size: 46px;
+  }
+
+  .bpm-tap {
+    width: 150px;
+    height: 150px;
+    margin-bottom: 18px;
+  }
+
+  .bpm-tap-label {
+    font-size: 23px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bpm-display.is-updated #bpm-result,
+  .bpm-tap.is-tapping::after {
+    animation: none;
+  }
+
+  .bpm-tap,
+  .bpm-reset {
+    transition: none;
+  }
+}
+
+  </style>
+  <link rel="stylesheet" href="css/bpm.css" />
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-height: 100vh;
+      margin: 0;
+      padding: 32px 20px;
+      color: #1f2937;
+      background: #f3f5f9;
+      font-family: system-ui, -apple-system, "Microsoft YaHei", sans-serif;
+    }
+  </style>
+</head>
+<body>
+  <main class="bpm-page">
+    <div class="bpm-topbar">
+      <a class="bpm-back" id="bpm-back" href="../index.html" aria-label="返回首页">
+        <span aria-hidden="true">←</span> 返回首页
+      </a>
+    </div>
+
+    <section class="bpm-module" id="bpm-module" data-theme="light" aria-labelledby="bpm-title">
+      <header class="bpm-head">
+        <h1 class="bpm-title" id="bpm-title">BPM 测速</h1>
+        <button class="bpm-reset" id="tap-reset" type="button">重置</button>
+      </header>
+
+      <div class="bpm-display" aria-live="polite" aria-atomic="true">
+        <span id="bpm-result">—</span>
+        <span class="bpm-unit">BPM</span>
+      </div>
+
+      <button
+        class="bpm-tap"
+        id="tap-btn"
+        type="button"
+        aria-label="点击测速，跟着音乐连续点击"
+        aria-keyshortcuts="Space"
+      >
+        <span class="bpm-tap-label">TAP</span>
+        <span class="bpm-tap-sub">点击 / 空格</span>
+      </button>
+
+      <div class="bpm-meta">
+        <span id="bpm-count">已点击 0 次</span>
+        <span id="bpm-stability">稳定度 --</span>
+      </div>
+
+      <p class="bpm-hint" id="bpm-hint">
+        跟着音乐连续点击，或直接按空格；至少 2 次出结果，4 次以上更稳。
+      </p>
+    </section>
+  </main>
+
+  <script src="js/bpm.js"></script>
+  <script>
+  if (!window.BPMTapper) {
+/*!
+ * bpm.js — BPM 测速模块（Tap Tempo）
+ * 纯原生 JS，无依赖，可直接合并进 music-helper。
+ *
+ * 必需 DOM：
+ *   #bpm-result  <span>   显示 BPM
+ *   #tap-btn     <button> 测速按钮
+ * 可选 DOM：
+ *   #tap-reset、#bpm-count、#bpm-stability、#bpm-hint
+ *
+ * 对外接口：window.BPMTapper
+ *   init()             手动初始化（动态插入 DOM 时用）
+ *   reset()            清空本轮测速
+ *   getState()         读取当前状态，便于调试
+ *   computeBPM(taps)   纯计算函数，便于单元测试
+ */
+(function (global) {
+  'use strict';
+
+  var MIN_BPM = 25;
+  var MAX_BPM = 300;
+  var MIN_TAP_GAP = 60000 / MAX_BPM; // 200ms，过滤误触/连点
+  var MAX_TAP_GAP = 60000 / MIN_BPM; // 2400ms，超过就当新一轮
+  var MAX_TAPS = 12;                 // 最多保留 12 次点击
+  var SAMPLE_INTERVALS = 8;          // 用最近 8 个间隔计算
+
+  var initialized = false;
+  var resetHandler = null;
+  var state = null;
+
+  function clamp(value, min, max) {
+    return Math.min(max, Math.max(min, value));
+  }
+
+  function getIntervals(taps) {
+    var intervals = [];
+    if (!Array.isArray(taps)) return intervals;
+    for (var i = 1; i < taps.length; i += 1) {
+      var gap = taps[i] - taps[i - 1];
+      if (gap >= MIN_TAP_GAP && gap <= MAX_TAP_GAP) {
+        intervals.push(gap);
+      }
+    }
+    return intervals;
+  }
+
+  function median(values) {
+    if (!values.length) return 0;
+    var sorted = values.slice().sort(function (a, b) { return a - b; });
+    var middle = Math.floor(sorted.length / 2);
+    if (sorted.length % 2 === 1) return sorted[middle];
+    return (sorted[middle - 1] + sorted[middle]) / 2;
+  }
+
+  function average(values) {
+    if (!values.length) return 0;
+    return values.reduce(function (sum, value) { return sum + value; }, 0) / values.length;
+  }
+
+  /**
+   * 用“相邻点击间隔的中位数”算 BPM。
+   * 中位数比平均数抗干扰：漏点一次产生的双倍间隔，不会把结果带偏。
+   */
+  function computeBPM(taps) {
+    var intervals = getIntervals(taps);
+    if (!intervals.length) return null;
+    var recent = intervals.slice(-SAMPLE_INTERVALS);
+    var msPerBeat = median(recent);
+    if (!msPerBeat) return null;
+    return clamp(Math.round(60000 / msPerBeat), MIN_BPM, MAX_BPM);
+  }
+
+  /**
+   * 稳定度 = 100 - 2 × 变异系数，限制在 0~100。
+   * 只是给用户一个“拍得稳不稳”的直观反馈，不参与 BPM 计算。
+   */
+  function computeStability(taps) {
+    var intervals = getIntervals(taps);
+    if (intervals.length < 3) return null;
+    var recent = intervals.slice(-SAMPLE_INTERVALS);
+    var mean = average(recent);
+    if (!mean) return null;
+    var variance = recent.reduce(function (sum, value) {
+      var diff = value - mean;
+      return sum + diff * diff;
+    }, 0) / recent.length;
+    var coefficient = Math.sqrt(variance) / mean;
+    return clamp(Math.round((1 - coefficient * 2) * 100), 0, 100);
+  }
+
+  function stabilityLabel(score) {
+    if (score == null) return '稳定度 --';
+    if (score >= 90) return '稳定度 ' + score + '% · 很稳';
+    if (score >= 75) return '稳定度 ' + score + '% · 较稳';
+    return '稳定度 ' + score + '% · 再跟紧';
+  }
+
+  function init() {
+    if (initialized) return global.BPMTapper;
+
+    var resultEl = document.getElementById('bpm-result');
+    var tapBtn = document.getElementById('tap-btn');
+    if (!resultEl || !tapBtn) return null;
+
+    initialized = true;
+
+    var countEl = document.getElementById('bpm-count');
+    var stabilityEl = document.getElementById('bpm-stability');
+    var hintEl = document.getElementById('bpm-hint');
+    var resetBtn = document.getElementById('tap-reset');
+    var backLink = document.getElementById('bpm-back');
+    var displayEl = resultEl.parentElement;
+    var rootEl = document.getElementById('bpm-module') || tapBtn;
+
+    state = {
+      taps: [],
+      tapCount: 0,
+      lastTapAt: 0
+    };
+    var lastEmittedBpm = null;
+    var tooFastTimer = null;
+
+    function render() {
+      var bpm = computeBPM(state.taps);
+      var stability = computeStability(state.taps);
+
+      resultEl.textContent = bpm == null ? '—' : String(bpm);
+      resultEl.dataset.bpm = bpm == null ? '' : String(bpm);
+      resultEl.classList.toggle('is-empty', bpm == null);
+
+      // 给“节拍器”模块留的联动口：监听 document 的 bpmchange 事件即可
+      if (bpm == null) lastEmittedBpm = null;
+      if (bpm != null && bpm !== lastEmittedBpm) {
+        lastEmittedBpm = bpm;
+        document.dispatchEvent(new CustomEvent('bpmchange', { detail: { bpm: bpm } }));
+      }
+
+      if (displayEl && bpm != null) {
+        displayEl.classList.remove('is-updated');
+        void displayEl.offsetWidth; // 强制重排，让动画重新触发
+        displayEl.classList.add('is-updated');
+      }
+
+      if (countEl) {
+        countEl.textContent = state.tapCount === 0
+          ? '已点击 0 次'
+          : '已点击 ' + state.tapCount + ' 次';
+      }
+      if (stabilityEl) {
+        stabilityEl.textContent = stabilityLabel(stability);
+      }
+      if (hintEl) {
+        if (state.tapCount === 0) {
+          hintEl.textContent = '跟着音乐点击按钮，或直接按空格；至少 2 次出结果，4 次以上更稳。';
+        } else if (state.tapCount === 1) {
+          hintEl.textContent = '再点一次就能算出 BPM。';
+        } else {
+          hintEl.textContent = '继续点击会更准；停顿超过 2.4 秒会自动开始新一轮。';
+        }
+      }
+    }
+
+    function pulse() {
+      tapBtn.classList.remove('is-tapping');
+      void tapBtn.offsetWidth;
+      tapBtn.classList.add('is-tapping');
+    }
+
+    function showTooFastHint() {
+      if (!hintEl) return;
+      hintEl.textContent = '点得太快了：测速上限是 ' + MAX_BPM + ' BPM。';
+      if (tooFastTimer) clearTimeout(tooFastTimer);
+      tooFastTimer = setTimeout(function () {
+        tooFastTimer = null;
+        render();
+      }, 1400);
+    }
+
+    function handleTap() {
+      var now = performance.now();
+
+      // 同一轮里 200ms 内的重复事件当作误触，也意味着超过 300 BPM
+      if (state.taps.length && now - state.lastTapAt < MIN_TAP_GAP) {
+        showTooFastHint();
+        return;
+      }
+
+      if (tooFastTimer) {
+        clearTimeout(tooFastTimer);
+        tooFastTimer = null;
+      }
+
+      // 停顿超过 2.4 秒：上一轮作废，从这次点击重新开始
+      if (state.taps.length && now - state.lastTapAt > MAX_TAP_GAP) {
+        state.taps = [];
+        state.tapCount = 0;
+        lastEmittedBpm = null;
+      }
+
+      state.taps.push(now);
+      state.tapCount += 1;
+      if (state.taps.length > MAX_TAPS) state.taps.shift();
+      state.lastTapAt = now;
+
+      render();
+      pulse();
+    }
+
+    function reset() {
+      state.taps = [];
+      state.tapCount = 0;
+      state.lastTapAt = 0;
+      lastEmittedBpm = null;
+      if (tooFastTimer) {
+        clearTimeout(tooFastTimer);
+        tooFastTimer = null;
+      }
+      render();
+      if (hintEl) hintEl.textContent = '已重置。跟着音乐重新点击即可。';
+    }
+
+    function isSpaceKey(event) {
+      return event.code === 'Space' || event.key === ' ' || event.key === 'Spacebar';
+    }
+
+    function isTypingTarget(target) {
+      return !!(target && target.closest && target.closest(
+        'input, textarea, select, [contenteditable="true"], [contenteditable=""]'
+      ));
+    }
+
+    function isOtherControl(target) {
+      if (!target || !target.closest) return false;
+      // 焦点在 TAP 按钮上时交给浏览器原生的 click，避免空格触发两次
+      if (target === tapBtn) return true;
+      return !!target.closest('button, a, input, textarea, select, [role="button"]');
+    }
+
+    function isVisible(element) {
+      return !!(element && (element.offsetWidth || element.offsetHeight || element.getClientRects().length));
+    }
+
+    function handleKeydown(event) {
+      if (!isSpaceKey(event) || event.repeat) return;
+      if (!isVisible(rootEl)) return;
+      if (isTypingTarget(event.target) || isOtherControl(event.target)) return;
+      event.preventDefault();
+      handleTap();
+    }
+
+    function handleBack(event) {
+      var backEvent = new CustomEvent('bpmback', {
+        bubbles: true,
+        cancelable: true,
+        detail: { target: 'home' }
+      });
+      // 总项目如果是单页应用，监听 bpmback 并 preventDefault 即可接管返回
+      if (!backLink.dispatchEvent(backEvent)) {
+        event.preventDefault();
+      }
+    }
+
+    resetHandler = reset;
+    tapBtn.addEventListener('click', handleTap);
+    if (resetBtn) resetBtn.addEventListener('click', reset);
+    if (backLink) backLink.addEventListener('click', handleBack);
+    document.addEventListener('keydown', handleKeydown);
+    render();
+
+    return global.BPMTapper;
+  }
+
+  global.BPMTapper = {
+    init: init,
+    reset: function () {
+      if (resetHandler) resetHandler();
+    },
+    getState: function () {
+      if (!state) return null;
+      return {
+        taps: state.taps.slice(),
+        tapCount: state.tapCount,
+        bpm: computeBPM(state.taps),
+        stability: computeStability(state.taps)
+      };
+    },
+    computeBPM: computeBPM,
+    computeStability: computeStability,
+    config: {
+      MIN_BPM: MIN_BPM,
+      MAX_BPM: MAX_BPM,
+      MAX_TAP_GAP: MAX_TAP_GAP,
+      MAX_TAPS: MAX_TAPS,
+      SAMPLE_INTERVALS: SAMPLE_INTERVALS
+    }
+  };
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init);
+  } else {
+    init();
+  }
+})(window);
+
+  }
+  </script>
+</body>
+</html>

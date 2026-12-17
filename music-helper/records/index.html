@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>练习记录 · 音乐练习助手</title>
+
+  <!-- ECharts（仅本模块使用，defer 避免阻塞页面渲染） -->
+  <script defer src="https://cdn.jsdelivr.net/npm/echarts@5.5.0/dist/echarts.min.js"></script>
+
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <div class="records-container">
+    <div class="records-inner">
+      <a class="back-link" href="../index.html">← 返回首页</a>
+
+      <header class="records-header">
+        <h1>练习记录</h1>
+        <p>记录每次练习时长，生成本周统计图表</p>
+      </header>
+
+      <main class="records-main">
+        <!-- 新增记录 -->
+        <section class="card">
+          <h2 class="card-title">新增记录</h2>
+
+          <div class="form-grid">
+            <div class="field full">
+              <label for="instrument-input">乐器</label>
+              <input
+                type="text"
+                id="instrument-input"
+                list="instrument-list"
+                placeholder="选择或搜索乐器，例如：钢琴 / 二胡"
+                autocomplete="off"
+              />
+              <datalist id="instrument-list">
+                <option value="钢琴"></option>
+                <option value="电子琴"></option>
+                <option value="电钢琴"></option>
+                <option value="古典吉他"></option>
+                <option value="民谣吉他"></option>
+                <option value="电吉他"></option>
+                <option value="贝斯"></option>
+                <option value="尤克里里"></option>
+                <option value="小提琴"></option>
+                <option value="中提琴"></option>
+                <option value="大提琴"></option>
+                <option value="低音提琴"></option>
+                <option value="竖琴"></option>
+                <option value="长笛"></option>
+                <option value="短笛"></option>
+                <option value="单簧管"></option>
+                <option value="双簧管"></option>
+                <option value="巴松管"></option>
+                <option value="英国管"></option>
+                <option value="萨克斯"></option>
+                <option value="小号"></option>
+                <option value="圆号"></option>
+                <option value="长号"></option>
+                <option value="大号"></option>
+                <option value="架子鼓"></option>
+                <option value="定音鼓"></option>
+                <option value="木琴"></option>
+                <option value="马林巴"></option>
+                <option value="手风琴"></option>
+                <option value="口琴"></option>
+                <option value="竖笛"></option>
+                <option value="合成器"></option>
+                <option value="古筝"></option>
+                <option value="古琴"></option>
+                <option value="二胡"></option>
+                <option value="京胡"></option>
+                <option value="高胡"></option>
+                <option value="板胡"></option>
+                <option value="琵琶"></option>
+                <option value="中阮"></option>
+                <option value="柳琴"></option>
+                <option value="三弦"></option>
+                <option value="月琴"></option>
+                <option value="扬琴"></option>
+                <option value="竹笛"></option>
+                <option value="箫"></option>
+                <option value="唢呐"></option>
+                <option value="笙"></option>
+                <option value="葫芦丝"></option>
+                <option value="巴乌"></option>
+                <option value="埙"></option>
+                <option value="编钟"></option>
+                <option value="箜篌"></option>
+                <option value="马头琴"></option>
+                <option value="冬不拉"></option>
+              </datalist>
+            </div>
+
+            <div class="field">
+              <label for="duration-input">练习时长（分钟）</label>
+              <input
+                type="number"
+                id="duration-input"
+                min="0"
+                max="1440"
+                inputmode="numeric"
+                placeholder="例如：30"
+              />
+            </div>
+
+            <div class="field">
+              <label for="goal-input">今日目标（分钟）</label>
+              <input
+                type="number"
+                id="goal-input"
+                min="1"
+                inputmode="numeric"
+                placeholder="例如：60"
+              />
+            </div>
+          </div>
+
+          <div class="btn-row">
+            <button id="save-record-btn" class="btn btn-primary" type="button">保存练习记录</button>
+            <button id="clear-btn" class="btn btn-ghost" type="button">清空所有记录</button>
+          </div>
+        </section>
+
+        <!-- 今日进度 -->
+        <section class="card">
+          <h2 class="card-title">今日进度</h2>
+          <div class="progress-track">
+            <div id="progress-bar" class="progress-fill"></div>
+          </div>
+          <p id="progress-label" class="progress-label">今日已完成 0 分钟</p>
+        </section>
+
+        <!-- 练习统计 -->
+        <section class="card">
+          <div class="chart-head">
+            <h2 class="card-title">练习统计</h2>
+            <div class="chart-tabs">
+              <button class="chart-tab active" data-view="week" type="button">周视图</button>
+              <button class="chart-tab" data-view="month" type="button">月视图</button>
+              <button class="chart-tab" data-view="heatmap" type="button">月热力图</button>
+            </div>
+          </div>
+          <div id="practice-chart"></div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <script src="js/records.js"></script>
+</body>
+</html>
