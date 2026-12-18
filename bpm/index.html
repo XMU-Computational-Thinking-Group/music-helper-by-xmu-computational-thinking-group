@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>BPM 测速 - 音乐练习助手</title>
+  <link rel="stylesheet" href="css/bpm.css" />
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-height: 100vh;
+      margin: 0;
+      padding: 32px 20px;
+      color: #1f2937;
+      background: #f3f5f9;
+      font-family: system-ui, -apple-system, "Microsoft YaHei", sans-serif;
+    }
+  </style>
+</head>
+<body>
+  <main class="bpm-page">
+    <div class="bpm-topbar">
+      <a class="bpm-back" id="bpm-back" href="../index.html" aria-label="返回首页">
+        <span aria-hidden="true">←</span> 返回首页
+      </a>
+    </div>
+
+    <section class="bpm-module" id="bpm-module" data-theme="light" aria-labelledby="bpm-title">
+      <header class="bpm-head">
+        <h1 class="bpm-title" id="bpm-title">BPM 测速</h1>
+        <button class="bpm-reset" id="tap-reset" type="button">重置</button>
+      </header>
+
+      <div class="bpm-display" aria-live="polite" aria-atomic="true">
+        <span id="bpm-result">—</span>
+        <span class="bpm-unit">BPM</span>
+      </div>
+
+      <button
+        class="bpm-tap"
+        id="tap-btn"
+        type="button"
+        aria-label="点击测速，跟着音乐连续点击"
+        aria-keyshortcuts="Space"
+      >
+        <span class="bpm-tap-label">TAP</span>
+        <span class="bpm-tap-sub">点击 / 空格</span>
+      </button>
+
+      <div class="bpm-meta">
+        <span id="bpm-count">已点击 0 次</span>
+        <span id="bpm-stability">稳定度 --</span>
+      </div>
+
+      <p class="bpm-hint" id="bpm-hint">
+        跟着音乐连续点击，或直接按空格；至少 2 次出结果，4 次以上更稳。
+      </p>
+    </section>
+  </main>
+
+  <script src="js/bpm.js"></script>
+</body>
+</html>
